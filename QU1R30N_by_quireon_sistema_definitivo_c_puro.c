@@ -419,6 +419,7 @@ const char *obtener_ultimo_retorno_formateado(void);
   * pertenecen al llamador; split() se libera con liberarSplit().
   */
  char ** split(const char * texto,const char * delimitador,int * cantidad,char *error_o_datos_a_retornar,int nivel_de_profundidad);
+ char ** extraxion_de_funcion_y_parametros(int nivel_de_profundidad,const char *texto_donde_se_extraera,char **nombre_funcion_a_retornar,int *cantidad_parametros_a_retornar);
  void liberarSplit(char ** partes, int cantidad, char *error_o_datos_a_retornar,int nivel_de_profundidad);
  char * join(char ** arreglo, int cantidad,const char * carcter_separacion,char *error_o_datos_a_retornar,int nivel_de_profundidad);
  char *construir_retorno_estandar(int codigo, const char *separador, const char *mensaje, const char *datos_extra);
@@ -494,7 +495,7 @@ const char *obtener_ultimo_retorno_formateado(void);
  
  char * crearResultado(int codigo,const char * informacion,const char * resultado_anterior,const char * funcion_llamante,char *error_o_datos_a_retornar,int nivel_de_profundidad);
  void imprimirMensaje_para_depurar(char *error_o_datos_a_retornar,int nivel_de_profundidad, const char *format, ...);
- void imprimirMensaje_para_depurar_arreglo(char *error_o_datos_a_retornar,int nivel_de_profundidad, char **contenido, const char *texto, int total);
+ void imprimirMensaje_para_depurar_arreglo(char *error_o_datos_a_retornar,int nivel_de_profundidad,char **contenido,const char *texto);
  void delay_ms(unsigned int ms);
  void fechaActual(char *buffer, const char *formato);
  static int submenu_pruebas_auxiliares(char *error_o_datos_a_retornar,int nivel_de_profundidad,int opcion_seleccionada);
@@ -740,15 +741,22 @@ char* prueba(int nivel_de_profundidad)
 			{
 				/* Entrada 1: despacha el mensaje sintético a todos los contactos. */
 				case 1:
-					accionSubmenu = concatenar("%s%s%s", "mandar_mensje_a_todos", GG_caracter_separacion[2], "mensaje_sintetico");
+					accionSubmenu = concatenar("%s%s%s%s%s%s%s", 
+						"mandar_mensje_a_todos", 
+						GG_caracter_separacion_funciones_espesificas[1], 
+						"mensaje_sintetico", 
+						GG_caracter_separacion_funciones_espesificas[2],
+						"mensaje_sintetico2", 
+						GG_caracter_separacion_funciones_espesificas[2], 
+						"mensaje_sintetico3");
 					break;
 				/* Entrada 2: despacha mensaje, contacto e ID de ejemplo. */
 				case 2:
-					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "mandar_mensje_a_contacto", GG_caracter_separacion[2], "mensaje_sintetico", GG_caracter_separacion[2], "contacto_sintetico", GG_caracter_separacion[2], "1");
+					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "mandar_mensje_a_contacto", GG_caracter_separacion_funciones_espesificas[1], "mensaje_sintetico", GG_caracter_separacion_funciones_espesificas[2], "contacto_sintetico", GG_caracter_separacion_funciones_espesificas[2], "1");
 					break;
 				/* Entrada 3: envía pregunta sintética y espera respuesta/aceptación. */
 				case 3:
-					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "mandar_mensje_al_primero_que_responda", GG_caracter_separacion[2], "pregunta_sintetica", GG_caracter_separacion[2], "aceptacion_sintetica", GG_caracter_separacion[2], "respuesta_sintetica");
+					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "mandar_mensje_al_primero_que_responda", GG_caracter_separacion_funciones_espesificas[1], "pregunta_sintetica", GG_caracter_separacion_funciones_espesificas[1], "aceptacion_sintetica", GG_caracter_separacion_funciones_espesificas[1], "respuesta_sintetica");
 					break;
 				/* Entrada 4: consulta el estado de mensajes no leídos. */
 				case 4:
@@ -792,11 +800,11 @@ char* prueba(int nivel_de_profundidad)
 			{
 				/* Entrada 1: resultado esperado de ejemplo: ["uno", "dos", "tres"]. */
 				case 1:
-					accionSubmenu = concatenar("%s%s%s%s%s", "split", GG_caracter_separacion[2], "uno,dos,tres", GG_caracter_separacion[2], ",");
+					accionSubmenu = concatenar("%s%s%s%s%s", "split", GG_caracter_separacion_funciones_espesificas[1], "uno,dos,tres", GG_caracter_separacion_funciones_espesificas[1], ",");
 					break;
 				/* Entrada 2: cambia la segunda columna por valor_sintetico si la fila es válida. */
 				case 2:
-					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "modificarColumna", GG_caracter_separacion[2], "uno,dos,tres", GG_caracter_separacion[2], "2", GG_caracter_separacion[2], "valor_sintetico");
+					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "modificarColumna", GG_caracter_separacion_funciones_espesificas[1], "uno,dos,tres", GG_caracter_separacion_funciones_espesificas[1], "2", GG_caracter_separacion_funciones_espesificas[1], "valor_sintetico");
 					break;
 				/* Entrada 3: el submenu pide una línea y devuelve el texto recibido. */
 				case 3:
@@ -848,27 +856,27 @@ char* prueba(int nivel_de_profundidad)
 			{
 				/* Entrada 1: ejemplo "uno,dos" con "," y "-", resultado "uno-dos". */
 				case 1:
-					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "probar_split_join", GG_caracter_separacion[2], "uno,dos", GG_caracter_separacion[2], ",", GG_caracter_separacion[2], "-");
+					accionSubmenu = concatenar("%s%s%s%s%s%s%s", "probar_split_join", GG_caracter_separacion_funciones_espesificas[1], "uno,dos", GG_caracter_separacion_funciones_espesificas[1], ",", GG_caracter_separacion_funciones_espesificas[1], "-");
 					break;
 				/* Entrada 2: convierte 42 y analiza la traza sintética "42|prueba". */
 				case 2:
-					accionSubmenu = concatenar("%s%s%s%s%s", "probar_conversiones", GG_caracter_separacion[2], "42", GG_caracter_separacion[2], "42|prueba");
+					accionSubmenu = concatenar("%s%s%s%s%s", "probar_conversiones", GG_caracter_separacion_funciones_espesificas[1], "42", GG_caracter_separacion_funciones_espesificas[1], "42|prueba");
 					break;
 				/* Entrada 3: crea una serialización sintética con código 1 e información de prueba. */
 				case 3:
-					accionSubmenu = concatenar("%s%s%s%s%s%s%s%s%s%s%s", "probar_crearResultado", GG_caracter_separacion[2], "1", GG_caracter_separacion[2], "prueba_sintetica", GG_caracter_separacion[2], "", GG_caracter_separacion[2], "prueba", GG_caracter_separacion[2], "1");
+					accionSubmenu = concatenar("%s%s%s%s%s%s%s%s%s%s%s", "probar_crearResultado", GG_caracter_separacion_funciones_espesificas[1], "1", GG_caracter_separacion_funciones_espesificas[1], "prueba_sintetica", GG_caracter_separacion_funciones_espesificas[1], "", GG_caracter_separacion_funciones_espesificas[1], "prueba", GG_caracter_separacion_funciones_espesificas[1], "1");
 					break;
 				/* Entrada 4: pide al helper reservar 16 bytes, ampliarlos y liberarlos. */
 				case 4:
-					accionSubmenu = concatenar("%s%s%s", "probar_memoria", GG_caracter_separacion[2], "16");
+					accionSubmenu = concatenar("%s%s%s", "probar_memoria", GG_caracter_separacion_funciones_espesificas[1], "16");
 					break;
 				/* Entrada 5: pide texto y entero; crea, lee y borra archivos temporales. */
 				case 5:
-					accionSubmenu = concatenar("%s%s%s%s%s", "probar_archivos", GG_caracter_separacion[2], "texto_sintetico", GG_caracter_separacion[2], "42");
+					accionSubmenu = concatenar("%s%s%s%s%s", "probar_archivos", GG_caracter_separacion_funciones_espesificas[1], "texto_sintetico", GG_caracter_separacion_funciones_espesificas[1], "42");
 					break;
 				/* Entrada 6: pide texto y lo imprime entre corchetes, además de depurarlo. */
 				case 6:
-					accionSubmenu = concatenar("%s%s%s", "probar_consola", GG_caracter_separacion[2], "texto_sintetico");
+					accionSubmenu = concatenar("%s%s%s", "probar_consola", GG_caracter_separacion_funciones_espesificas[1], "texto_sintetico");
 					break;
 				/* Entrada 7: el helper pide tres textos y confirma el arreglo creado. */
 				case 7:
@@ -914,7 +922,7 @@ char* prueba(int nivel_de_profundidad)
 			{
 				return crearResultado(-2, "opcion_submenu_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
 			}
-			accionSubmenu = concatenar("%s%s%d", "ver", GG_caracter_separacion[2], opcionSubmenu);
+			accionSubmenu = concatenar("%s%s%d", "ver", GG_caracter_separacion_funciones_espesificas[1], opcionSubmenu);
 			break;
 		}
 		case 6:
@@ -1057,9 +1065,36 @@ char* prueba(int nivel_de_profundidad)
 		GG_caracter_para_transferencia_entre_archivos[1],
 		"INFORMACION_ESPEJO_NO_SE_MODIFICA"
 	);
+	
 	sistema_memoria_liberar(comandoConcatenado, error_o_datos_a_retornar, 0);
+	
 	if(resultado == NULL){return crearResultado(-1, "error_al_concatenar_opcion", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);}
-	return resultado;
+	
+	imprimirMensaje_para_depurar(
+    error_o_datos_a_retornar,
+    0,
+    "Resultado de prueba: %s\n",
+    resultado
+);
+
+int cantidadPartesResultado = 0;
+char **partesResultado = split(
+			resultado,
+			GG_caracter_para_transferencia_entre_archivos[0],
+			&cantidadPartesResultado,
+			error_o_datos_a_retornar,
+			0
+		);
+		
+		imprimirMensaje_para_depurar_arreglo(
+			error_o_datos_a_retornar,
+			0,
+			partesResultado,
+			"resultado"
+		);
+
+
+	return partesResultado[1];
  }
 
 /**
@@ -1393,26 +1428,26 @@ int main(void)
 	char *error_o_datos_a_retornar = NULL;
 	char *resultadoInicio = inicio(error_o_datos_a_retornar, 0);
 	int codigoInicio = -1;
-	if(resultadoInicio == NULL ||
-		!leerCodigoResultado(error_o_datos_a_retornar, 0, resultadoInicio, &codigoInicio))
+	
+	if(resultadoInicio == NULL ||!leerCodigoResultado(error_o_datos_a_retornar, 0, resultadoInicio, &codigoInicio))
 	{
 		sistema_memoria_liberar(resultadoInicio, error_o_datos_a_retornar, 0);
 		return -1;
 	}
+
 	sistema_memoria_liberar(resultadoInicio, error_o_datos_a_retornar, 0);
-	if(codigoInicio < 0)
-	{
-		return codigoInicio;
-	}
+	
+	if(codigoInicio < 0){return codigoInicio;}
 
 	while (1)
 	{
 		char *resultado = prueba(0);
-		imprimirMensaje_para_depurar(error_o_datos_a_retornar, 0, "Resultado de prueba: %s\n", resultado);
+		imprimirMensaje_para_depurar(error_o_datos_a_retornar, 0, "\n\nResultado de prueba: %s\n", resultado);
 		int codigo = -1;
-		if(resultado == NULL) return -1;
+		if(resultado == NULL){ return -1;}
 
 		int cantidadPartesResultado = 0;
+
 		char **partesResultado = split(
 			resultado,
 			GG_caracter_para_transferencia_entre_archivos[1],
@@ -1420,12 +1455,23 @@ int main(void)
 			error_o_datos_a_retornar,
 			0
 		);
+		
+		imprimirMensaje_para_depurar_arreglo(
+			error_o_datos_a_retornar,
+			0,
+			partesResultado,
+			"resultado"
+		);
+
+
+
 		if(partesResultado == NULL || cantidadPartesResultado < 2)
 		{
 			liberarSplit(partesResultado, cantidadPartesResultado, error_o_datos_a_retornar, 0);
 			sistema_memoria_liberar(resultado, error_o_datos_a_retornar, 0);
 			return -1;
 		}
+
 		int cantidadPartesComando = 0;
 		char **partesComando = split(
 			partesResultado[1],
@@ -1434,6 +1480,14 @@ int main(void)
 			error_o_datos_a_retornar,
 			0
 		);
+
+		imprimirMensaje_para_depurar_arreglo(
+			error_o_datos_a_retornar,
+			0,
+			partesComando,
+			"resultado"
+		);
+
 		if(partesComando == NULL || cantidadPartesComando < 1)
 		{
 			liberarSplit(partesComando, cantidadPartesComando, error_o_datos_a_retornar, 0);
@@ -1441,10 +1495,11 @@ int main(void)
 			sistema_memoria_liberar(resultado, error_o_datos_a_retornar, 0);
 			return -1;
 		}
+
 		const char *nombreFuncion = partesComando[0];
 		int opcionSubmenu = 0;
-		if(cantidadPartesResultado < 4 ||
-			!textoAEntero(partesResultado[2], &opcionSubmenu, error_o_datos_a_retornar, 0))
+		
+		if(cantidadPartesResultado < 4 ||!textoAEntero(partesResultado[2], &opcionSubmenu, error_o_datos_a_retornar, 0))
 		{
 			liberarSplit(partesComando, cantidadPartesComando, error_o_datos_a_retornar, 0);
 			liberarSplit(partesResultado, cantidadPartesResultado, error_o_datos_a_retornar, 0);
@@ -1452,14 +1507,8 @@ int main(void)
 			return -1;
 		}
 
-		if(nombreFuncion != NULL && strcmp(nombreFuncion, "salir") == 0)
-		{
-			liberarSplit(partesComando, cantidadPartesComando, error_o_datos_a_retornar, 0);
-			liberarSplit(partesResultado, cantidadPartesResultado, error_o_datos_a_retornar, 0);
-			sistema_memoria_liberar(resultado, error_o_datos_a_retornar, 0);
-			return 0;
-		}
-		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "tex_base") == 0 && opcionSubmenu != 8)
+		
+		if(nombreFuncion != NULL && strcmp(nombreFuncion, "tex_base") == 0 && opcionSubmenu != 8)
 		{
 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
 			resultado = submenu_tex_base(
@@ -1469,16 +1518,18 @@ int main(void)
 				opcionSubmenu
 			);
 		}
+		
 		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "mandar_mensajes") == 0 && opcionSubmenu != 5)
 		{
 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
 			resultado = submenu_enlasador_mandar_mensajes(
-				"mandar_todos,mandar_contacto,mandar_primero",
+				partesComando[1],
 				error_o_datos_a_retornar,
 				1,
 				opcionSubmenu
 			);
 		}
+		
 		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "operaciones_de_texto") == 0 && opcionSubmenu != 4)
 		{
 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
@@ -1489,6 +1540,7 @@ int main(void)
 				opcionSubmenu
 			);
 		}
+		
 		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_auxiliares") == 0 && opcionSubmenu != 9)
 		{
 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
@@ -1503,8 +1555,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_espacios") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_espacios") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1530,8 +1582,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_proceso_mul") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_proceso_mul") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1557,8 +1609,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_ventas") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_ventas") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1585,8 +1637,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_compras") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_compras") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1613,8 +1665,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_inventario") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_inventario") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1641,8 +1693,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_proveedores") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_proveedores") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1670,8 +1722,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_analisis_compras") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_analisis_compras") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1700,8 +1752,8 @@ int main(void)
 				1
 			);
 		}
-		else if(nombreFuncion != NULL &&
-			strcmp(nombreFuncion, "pruebas_funciones_diversas") == 0)
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "pruebas_funciones_diversas") == 0)
 		{
 			int cantidadArgumentos = 0;
 			int opcionPrueba = 0;
@@ -1730,12 +1782,22 @@ int main(void)
 				1
 			);
 		}
+		
 		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "catalogo_negocio") == 0)
 		{
 			mostrar_seccion_negocio(opcionSubmenu, error_o_datos_a_retornar, 1);
 			sistema_memoria_liberar(resultado, error_o_datos_a_retornar, 0);
 			resultado = crearResultado(1, "catalogo_negocio", "", __func__, error_o_datos_a_retornar, 1);
 		}
+		
+		else if(nombreFuncion != NULL && strcmp(nombreFuncion, "salir") == 0)
+		{
+			liberarSplit(partesComando, cantidadPartesComando, error_o_datos_a_retornar, 0);
+			liberarSplit(partesResultado, cantidadPartesResultado, error_o_datos_a_retornar, 0);
+			sistema_memoria_liberar(resultado, error_o_datos_a_retornar, 0);
+			return 0;
+		}
+
 		else
 		{
 			sistema_memoria_liberar(resultado, error_o_datos_a_retornar, 0);
@@ -1749,6 +1811,7 @@ int main(void)
 		sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
 		if(!resultadoValido) return -1;
 		if(codigo <= 0) return codigo;
+	
 	}
 }
  
@@ -1932,139 +1995,62 @@ int main(void)
  char * submenu_enlasador_mandar_mensajes(const char * parametros_en_texto_a_splitear, char *error_o_datos_a_retornar,int nivel_de_profundidad,int opcion_seleccionada)
  {
 	nivel_de_profundidad++;
-	int opcion = opcion_seleccionada;      /* Acción elegida en el menú de pruebas cuando es distinto de cero. */
- 	char * resultado = NULL;               /* Resultado de mensajería, por ejemplo "1|mensaje_enviado|...". */
- 	char * estado = NULL;                  /* Estado del menú, mostrado y liberado al terminar. */
- 	int cantidad = 0;                      /* Elementos del parámetro informativo separado por comas. */
- 	char ** parametros_espliteados = NULL; /* Partes temporales; se liberan con liberarSplit(). */
- 	if(parametros_en_texto_a_splitear != NULL)
+ 	char *nombre_de_la_funcion = NULL;
+ 	char **parametros_de_la_funcion = NULL;
+ 	int cantidad_parametros = 0;
+
+	parametros_de_la_funcion = extraxion_de_funcion_y_parametros(
+		nivel_de_profundidad,
+		parametros_en_texto_a_splitear,
+		&nombre_de_la_funcion,
+		&cantidad_parametros
+	);
+
+
+ 	if(nombre_de_la_funcion == NULL)
  	{
- 		parametros_espliteados = split(parametros_en_texto_a_splitear, ",", & cantidad,error_o_datos_a_retornar,  nivel_de_profundidad);
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "[split mensajes] elementos: %d\n", cantidad);
- 		for(int i = 0; i < cantidad; i++)
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "  [%d] %s\n", i, parametros_espliteados[i]);
- 		}
- 		liberarSplit(parametros_espliteados, cantidad,error_o_datos_a_retornar,  nivel_de_profundidad);
+ 		error_o_datos_a_retornar = crearResultado(-2, "funcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
  	}
- 	if(opcion == 0)
+ 	else if(strcmp(nombre_de_la_funcion, "volver") == 0)
  	{
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "\n=== SUBMENÚ enlasador_mandar_mensajes ===\n");
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "1. mandar_mensje_a_todos(mensaje, error_o_datos_a_retornar)\n");
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "2. mandar_mensje_a_contacto(mensaje, contactos, id_opcional, error_o_datos_a_retornar)\n");
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "3. mandar_mensje_al_primero_que_responda("
- 			"mensaje_pregunta, mensaje_de_que_ya_alguien_lo_acepto, "
- 			"menaje_respuesta_al_quien_lo_logro, error_o_datos_a_retornar)\n");
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "4. Consultar si hay mensajes no leídos\n");
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "5. Volver al menú anterior\n");
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Seleccione una opción: ");
- 		char *optStr = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 		if(!textoAEntero(optStr, &opcion,error_o_datos_a_retornar,  nivel_de_profundidad)) opcion = 0;
- 		sistema_memoria_liberar(optStr,error_o_datos_a_retornar,  0);
+ 		error_o_datos_a_retornar = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
  	}
- 	switch(opcion)
+ 	else if(strcmp(nombre_de_la_funcion, "mandar_mensje_a_todos") == 0)
  	{
- 		case 1:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el mensaje para todos: ");
- 			char * mensaje = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = mandar_mensje_a_todos(mensaje,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(mensaje,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 2:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el mensaje: ");
- 			char * mensaje = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese la lista de contactos: ");
- 			char * contactos = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese id opcional: ");
- 			char * idStr = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			int id_opcional = 0;
- 			textoAEntero(idStr, &id_opcional,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(idStr,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = mandar_mensje_a_contacto(mensaje, contactos, id_opcional,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(mensaje,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(contactos,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 3:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el mensaje de pregunta: ");
- 			char * pregunta = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el mensaje de que alguien ya lo aceptó: ");
- 			char * aceptado = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese la respuesta a quien lo logró: ");
- 			char * respuesta = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = mandar_mensje_al_primero_que_responda(pregunta, aceptado, respuesta,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(pregunta,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(aceptado,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(respuesta,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
-		case 4:
-		{
-			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
-			resultado = checar_si_hay_mensajes_no_leido(error_o_datos_a_retornar, nivel_de_profundidad);
-			if(resultado == NULL)
-			{
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-					"No se pudo crear el resultado de la consulta.\n"
-				);
-			}
-			else
-			{
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "%s\n", resultado);
-				int codigoConsulta = 0;
-				if(leerCodigoResultado(error_o_datos_a_retornar, nivel_de_profundidad, resultado, &codigoConsulta))
-				{
-					if(codigoConsulta > 0)
-					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Hay mensajes sin leer.\n");
-					}
-					else if(codigoConsulta == 0)
-					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "No hay mensajes sin leer.\n");
-					}
-					else
-					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Falló la consulta de mensajes.\n");
-					}
-				}
-			}
-			break;
-		}
- 		case 5:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Volviendo al menú anterior...\n");
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
-				return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 		}
- 		default:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(-2, "opcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
+ 		if(cantidad_parametros < 1)
+ 			error_o_datos_a_retornar = crearResultado(-2, "parametros_insuficientes", "mandar_mensje_a_todos", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+ 		else
+ 			error_o_datos_a_retornar = mandar_mensje_a_todos(parametros_de_la_funcion[0], error_o_datos_a_retornar, nivel_de_profundidad);
  	}
- 	if(estado != NULL)
+ 	else if(strcmp(nombre_de_la_funcion, "mandar_mensje_a_contacto") == 0)
  	{
- 		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "%s\n", estado);
+ 		int id_opcional = 0;
+ 		if(cantidad_parametros < 3 ||
+ 			!texto_a_int_seguro(parametros_de_la_funcion[2], &id_opcional))
+ 			error_o_datos_a_retornar = crearResultado(-2, "parametros_insuficientes", "mandar_mensje_a_contacto", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+ 		else
+ 			error_o_datos_a_retornar = mandar_mensje_a_contacto(parametros_de_la_funcion[0], parametros_de_la_funcion[1], id_opcional, error_o_datos_a_retornar, nivel_de_profundidad);
  	}
- 	sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
- 	sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
-	return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+ 	else if(strcmp(nombre_de_la_funcion, "mandar_mensje_al_primero_que_responda") == 0)
+ 	{
+ 		if(cantidad_parametros < 3)
+ 			error_o_datos_a_retornar = crearResultado(-2, "parametros_insuficientes", "mandar_mensje_al_primero_que_responda", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+ 		else
+ 			error_o_datos_a_retornar = mandar_mensje_al_primero_que_responda(parametros_de_la_funcion[0], parametros_de_la_funcion[1], parametros_de_la_funcion[2], error_o_datos_a_retornar, nivel_de_profundidad);
+ 	}
+ 	else if(strcmp(nombre_de_la_funcion, "checar_si_hay_mensajes_no_leido") == 0)
+ 	{
+ 		error_o_datos_a_retornar = checar_si_hay_mensajes_no_leido(error_o_datos_a_retornar, nivel_de_profundidad);
+ 	}
+ 	else
+ 	{
+ 		error_o_datos_a_retornar = crearResultado(-2, "funcion_no_valida", nombre_de_la_funcion, __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+ 	}
+
+	liberarSplit(parametros_de_la_funcion, cantidad_parametros, error_o_datos_a_retornar, nivel_de_profundidad);
+	sistema_memoria_liberar(nombre_de_la_funcion, error_o_datos_a_retornar, nivel_de_profundidad);
+
+	return error_o_datos_a_retornar;
  }
 /*
  * Menú de demostración de split(), modificarColumna() y lectura de consola.
@@ -2257,11 +2243,11 @@ int main(void)
  * Entrada de ejemplo: split("a,,b", ",", &cantidad, NULL, 0), con cantidad inicialmente 99.
  * Salida de ejemplo: retorna {"a", "", "b", NULL} y cantidad pasa de 99 a 3.
  */
- char ** split(const char *texto, const char *separador, int *cantidad, char *error_o_datos_a_retornar,int nivel_de_profundidad)
+ char ** split(const char *texto, const char *separador, int *cantidad_a_retornar, char *error_o_datos_a_retornar,int nivel_de_profundidad)
  {
 	nivel_de_profundidad++;
- 	if(cantidad == NULL) return NULL;
- 	*cantidad = 0;
+ 	if(cantidad_a_retornar == NULL) return NULL;
+ 	*cantidad_a_retornar = 0;
  	if(texto == NULL || separador == NULL || separador[0] == '\0') return NULL;
 
  	size_t longitud_texto = strlen(texto);             /* Bytes de entrada, sin contar '\0'. */
@@ -2324,10 +2310,88 @@ int main(void)
  	}
 
  	partes[contador] = NULL;
- 	*cantidad = (int)contador;
+ 	*cantidad_a_retornar = (int)contador;
  	return partes;
  }
 
+ /*
+  * Extrae el nombre de una función y sus parámetros.
+  * Entrada: texto con formato "nombre§parametro1§parametro2".
+  *
+  * AQUI SE RETORNA PARAMETROS:
+  *   El retorno de esta función es char **, con los parámetros separados y
+  *   terminado en NULL. El llamador puede liberar el arreglo con liberarSplit().
+  *
+  * AQUI SE RETORNA O GUARDA EL NOMBRE DE LA FUNCION A RETORNAR:
+  *   nombre_funcion_a_retornar es un puntero a char *, y la función reserva
+  *   dinámicamente el texto exacto del nombre. El llamador libera ese nombre
+  *   por separado con sistema_memoria_liberar().
+  */
+ char ** extraxion_de_funcion_y_parametros(
+ 	int nivel_de_profundidad,
+ 	const char *texto_donde_se_extraera,
+ 	char **nombre_funcion_a_retornar,
+	int *cantidad_parametros_a_retornar)
+ {
+	nivel_de_profundidad++;
+ 	if(nombre_funcion_a_retornar != NULL)
+ 		*nombre_funcion_a_retornar = NULL;
+ 	if(cantidad_parametros_a_retornar != NULL)
+ 		*cantidad_parametros_a_retornar = 0;
+ 	if(texto_donde_se_extraera == NULL ||
+ 		texto_donde_se_extraera[0] == '\0' ||
+ 		nombre_funcion_a_retornar == NULL)
+ 		return NULL;
+
+	int cantidad = 0;
+	char **funcion_parametros = split(
+		texto_donde_se_extraera,
+		GG_caracter_separacion_funciones_espesificas[1],
+		&cantidad,
+		NULL,
+		nivel_de_profundidad
+	);
+ 	if(funcion_parametros == NULL || cantidad < 1)
+ 	{
+ 		liberarSplit(funcion_parametros, cantidad, NULL, nivel_de_profundidad);
+ 		return NULL;
+ 	}
+
+ 	size_t longitud_nombre = strlen(funcion_parametros[0]);
+ 	char *nombre = sistema_memoria_reservar(longitud_nombre + 1, NULL, nivel_de_profundidad);
+ 	if(nombre == NULL)
+ 	{
+ 		liberarSplit(funcion_parametros, cantidad, NULL, nivel_de_profundidad);
+ 		return NULL;
+ 	}
+ 	memcpy(nombre, funcion_parametros[0], longitud_nombre + 1);
+
+ 	int cantidad_parametros = cantidad - 1;
+ 	char **parametros = sistema_memoria_reservar(
+ 		(size_t)(cantidad_parametros + 1) * sizeof(*parametros),
+ 		NULL,
+ 		nivel_de_profundidad
+ 	);
+ 	if(parametros == NULL)
+ 	{
+ 		sistema_memoria_liberar(nombre, NULL, nivel_de_profundidad);
+ 		liberarSplit(funcion_parametros, cantidad, NULL, nivel_de_profundidad);
+ 		return NULL;
+ 	}
+
+ 	for(int i = 0; i < cantidad_parametros; i++)
+ 		parametros[i] = funcion_parametros[i + 1];
+ 	parametros[cantidad_parametros] = NULL;
+
+ 	sistema_memoria_liberar(funcion_parametros[0], NULL, nivel_de_profundidad);
+ 	sistema_memoria_liberar(funcion_parametros, NULL, nivel_de_profundidad);
+
+ 	*nombre_funcion_a_retornar = nombre;
+ 	if(cantidad_parametros_a_retornar != NULL)
+ 		*cantidad_parametros_a_retornar = cantidad_parametros;
+ 	return parametros;
+ }
+	
 /*
  * Formatea una cadena nueva con memoria de la capa común.
  * El llamador debe liberar el resultado con sistema_memoria_liberar().
@@ -8583,7 +8647,8 @@ char *crearResultado(
  */
 void imprimirMensaje_para_depurar(char *error_o_datos_a_retornar,int nivel_de_profundidad, const char *format, ...)
 {
-	(void)nivel_de_profundidad;
+	nivel_de_profundidad++;
+	printf("\n");
 	if(format == NULL) return;
 
 	va_list args;
@@ -8619,19 +8684,20 @@ void imprimirMensaje_para_depurar(char *error_o_datos_a_retornar,int nivel_de_pr
 /**
  * Imprime elementos de un arreglo de cadenas, con prefijo e índices.
  * Entradas: error y nivel son contexto; contenido es el arreglo; texto es prefijo
- * opcional (por defecto "celda"); total>0 fija el número de elementos; con total<=0
- * se requiere terminador NULL. Efecto: imprime y no modifica el arreglo.
- * Entrada de ejemplo: contenido={"uno","dos",NULL}, texto="parte", total=2.
+ * opcional (por defecto "celda"). Todos los recorridos terminan en el elemento NULL.
+ * Efecto: imprime y no modifica el arreglo.
+ * Entrada de ejemplo: contenido={"uno","dos",NULL}, texto="parte".
  * Salida de ejemplo: stdout muestra "\nparte[0]: uno\nparte[1]: dos".
  */
 void imprimirMensaje_para_depurar_arreglo(
-	char *error_o_datos_a_retornar,int nivel_de_profundidad,
+	char *error_o_datos_a_retornar,
+	int nivel_de_profundidad,
 	char **contenido,
-	const char *texto,
-	int total
+	const char *texto
 )
 {
-	(void)nivel_de_profundidad;
+	nivel_de_profundidad++;
+	printf("\n\n");
 	const char *prefijo = (texto != NULL) ? texto : "celda";
 
 	if(contenido == NULL)
@@ -8641,45 +8707,6 @@ void imprimirMensaje_para_depurar_arreglo(
 #else
 		sistema_consola_escribir_formato(error_o_datos_a_retornar, nivel_de_profundidad, "%s[0]: (null)\n", prefijo);
 #endif
-		return;
-	}
-
-	if(total > 0)
-	{
-		for(int i = 0; i < total; ++i)
-		{
-			const char *valor =
-				(contenido[i] != NULL) ? contenido[i] : "(null)";
-
-#ifdef PIC16F
-			char buffer[120];
-			int longitud = snprintf(
-				buffer,
-				sizeof(buffer),
-				"\n%s[%d]: %s",
-				prefijo,
-				i,
-				valor
-			);
-			if(longitud >= 0)
-			{
-				printf("%s", buffer);
-			}
-			else
-			{
-				printf("[error al formatear elemento de depuracion]\n");
-			}
-#elif defined(PLATAFORMA_WINDOWS) || defined(PLATAFORMA_LINUX)
-			printf("\n%s[%d]: %s", prefijo, i, valor);
-#else
-			sistema_consola_escribir_formato(error_o_datos_a_retornar, nivel_de_profundidad, 
-				"\n%s[%d]: %s",
-				prefijo,
-				i,
-				valor
-			);
-#endif
-		}
 		return;
 	}
 
@@ -8878,7 +8905,7 @@ static int submenu_pruebas_auxiliares(char *error_o_datos_a_retornar,int nivel_d
 				}
 
 				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Elementos: %d\n", cantidad);
-				imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, partes, "parte", cantidad);
+				imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, partes, "parte");
 				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "\nSeparador para unir: ");
 				char *separadorUnion = leerLineaConsola(error_o_datos_a_retornar, 1);
 				if(separadorUnion == NULL)
@@ -9225,7 +9252,7 @@ static int submenu_pruebas_auxiliares(char *error_o_datos_a_retornar,int nivel_d
 					(int)strlen(texto)
 				);
 				char *elementos[] = { texto, NULL };
-				imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, elementos, "dato", 1);
+				imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, elementos, "dato");
 				sistema_consola_escribir_caracter('\n',error_o_datos_a_retornar,  0);
 				sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
 				break;
