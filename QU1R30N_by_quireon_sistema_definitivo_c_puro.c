@@ -2062,6 +2062,7 @@ else
 		&cantidad_parametros
 	);
 
+	imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar,nivel_de_profundidad,parametros_de_la_funcion, "celda");
 
  	if(nombre_de_la_funcion == NULL)
  	{
@@ -2410,6 +2411,7 @@ else
   *   dinámicamente el texto exacto del nombre. El llamador libera ese nombre
   *   por separado con sistema_memoria_liberar().
   */
+ 
  char ** extraxion_de_funcion_y_parametros(
  	int nivel_de_profundidad,
  	const char *texto_donde_se_extraera,
@@ -2434,47 +2436,25 @@ else
 		NULL,
 		nivel_de_profundidad
 	);
- 	if(funcion_parametros == NULL || cantidad < 1)
- 	{
- 		liberarSplit(funcion_parametros, cantidad, NULL, nivel_de_profundidad);
- 		return NULL;
- 	}
+	char* error_o_datos_a_retornar=NULL;
+ 	imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar,nivel_de_profundidad,funcion_parametros, "celda");
 
- 	size_t longitud_nombre = strlen(funcion_parametros[0]);
- 	char *nombre = sistema_memoria_reservar(longitud_nombre + 1, NULL, nivel_de_profundidad);
- 	if(nombre == NULL)
- 	{
- 		liberarSplit(funcion_parametros, cantidad, NULL, nivel_de_profundidad);
- 		return NULL;
- 	}
- 	memcpy(nombre, funcion_parametros[0], longitud_nombre + 1);
+ 	int cantidad_parametros_2 = 0;
+ 	char **parametros = split(
+		funcion_parametros[1],
+		GG_caracter_separacion_funciones_espesificas[2],
+		&cantidad_parametros_2,
+		error_o_datos_a_retornar,
+		nivel_de_profundidad
+	);
+ 	imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar,nivel_de_profundidad,parametros, "parametros");
 
- 	int cantidad_parametros = cantidad - 1;
- 	char **parametros = sistema_memoria_reservar(
- 		(size_t)(cantidad_parametros + 1) * sizeof(*parametros),
- 		NULL,
- 		nivel_de_profundidad
- 	);
- 	if(parametros == NULL)
- 	{
- 		sistema_memoria_liberar(nombre, NULL, nivel_de_profundidad);
- 		liberarSplit(funcion_parametros, cantidad, NULL, nivel_de_profundidad);
- 		return NULL;
- 	}
 
- 	for(int i = 0; i < cantidad_parametros; i++)
- 		parametros[i] = funcion_parametros[i + 1];
- 	parametros[cantidad_parametros] = NULL;
-
- 	sistema_memoria_liberar(funcion_parametros[0], NULL, nivel_de_profundidad);
- 	sistema_memoria_liberar(funcion_parametros, NULL, nivel_de_profundidad);
-
- 	*nombre_funcion_a_retornar = nombre;
- 	if(cantidad_parametros_a_retornar != NULL)
- 		*cantidad_parametros_a_retornar = cantidad_parametros;
+ 	*nombre_funcion_a_retornar = funcion_parametros[0];
+ 	*cantidad_parametros_a_retornar = cantidad_parametros_2;
  	return parametros;
  }
-	
+
 /*
  * Formatea una cadena nueva con memoria de la capa común.
  * El llamador debe liberar el resultado con sistema_memoria_liberar().
