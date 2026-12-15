@@ -1180,25 +1180,25 @@ int submenu_pruebas_espacios(
 		"Ruta del archivo del espacio (por ejemplo, espacios/ventas.txt): "
 	};
 	const char **prompts = NULL;
-	switch(opcion)
+	if(opcion == 1)
 	{
-		/* Opción 1: datos esperados nombre/usuario/contraseña; éxito imprime el nombre foliado creado. */
-		case 1:
-			prompts = prompts_crear;
-			cantidad_entradas = 3;
-			break;
-		case 2:
-			prompts = prompts_permiso;
-			cantidad_entradas = 5;
-			break;
-		case 3:
-			prompts = prompts_archivos;
-			cantidad_entradas = 1;
-			break;
-		case 4:
-			prompts = prompts_estructura;
-			cantidad_entradas = 2;
-			break;
+		prompts = prompts_crear;
+		cantidad_entradas = 3;
+	}
+	else if(opcion == 2)
+	{
+		prompts = prompts_permiso;
+		cantidad_entradas = 5;
+	}
+	else if(opcion == 3)
+	{
+		prompts = prompts_archivos;
+		cantidad_entradas = 1;
+	}
+	else if(opcion == 4)
+	{
+		prompts = prompts_estructura;
+		cantidad_entradas = 2;
 	}
 
 	for(int i = 0; i < cantidad_entradas; ++i)
@@ -1230,10 +1230,8 @@ int submenu_pruebas_espacios(
 		}
 	}
 
-	switch(opcion)
+	if(opcion == 1)
 	{
-		case 1:
-		{
 			int estado = crear_espacios(
 				entradas[0], entradas[1], entradas[2], &nombre_creado);
 			if(estado == 0)
@@ -1249,11 +1247,10 @@ int submenu_pruebas_espacios(
 				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
 					"No se pudo crear el espacio. Revisa los datos y la ruta configurada.\n");
 			}
-			break;
-		}
+	}
 		/* Opción 2: valida las mismas credenciales por ambos métodos y muestra niveles/ruta. */
-		case 2:
-		{
+	else if(opcion == 2)
+	{
 			int nivel_minimo = 0;
 			int nivel_usuario = -1;
 			int nivel_negocios = -1;
@@ -1263,40 +1260,41 @@ int submenu_pruebas_espacios(
 			{
 				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
 					"El nivel mínimo debe ser un entero válido.\n");
-				break;
 			}
-			permiso = checar_permiso(
-				nivel_minimo,
-				entradas[0],
-				entradas[1],
-				entradas[2],
-				entradas[3],
-				&direccion_negocio,
-				&nivel_usuario);
-			permiso_negocios = checar_permiso_negocios(
-				nivel_minimo,
-				entradas[0],
-				entradas[1],
-				entradas[2],
-				entradas[3],
-				&nivel_negocios);
-			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
-				"checar_permiso: %s; nivel: %d; dirección: %s\n"
-				"checar_permiso_negocios: %s; nivel: %d\n",
-				permiso == 0 ? "PERMITIDO" :
-					(permiso == 1 ? "DENEGADO" : "ERROR"),
-				nivel_usuario,
-				direccion_negocio != NULL ? direccion_negocio : "(sin dirección)",
-				permiso_negocios == 0 ? "PERMITIDO" :
-					(permiso_negocios == 1 ? "DENEGADO" : "ERROR"),
-				nivel_negocios);
-			if(permiso >= 0 && permiso_negocios >= 0)
-				resultado = 0;
-			break;
-		}
+			else
+			{
+				permiso = checar_permiso(
+					nivel_minimo,
+					entradas[0],
+					entradas[1],
+					entradas[2],
+					entradas[3],
+					&direccion_negocio,
+					&nivel_usuario);
+				permiso_negocios = checar_permiso_negocios(
+					nivel_minimo,
+					entradas[0],
+					entradas[1],
+					entradas[2],
+					entradas[3],
+					&nivel_negocios);
+				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
+					"checar_permiso: %s; nivel: %d; dirección: %s\n"
+					"checar_permiso_negocios: %s; nivel: %d\n",
+					permiso == 0 ? "PERMITIDO" :
+						(permiso == 1 ? "DENEGADO" : "ERROR"),
+					nivel_usuario,
+					direccion_negocio != NULL ? direccion_negocio : "(sin dirección)",
+					permiso_negocios == 0 ? "PERMITIDO" :
+						(permiso_negocios == 1 ? "DENEGADO" : "ERROR"),
+					nivel_negocios);
+				if(permiso >= 0 && permiso_negocios >= 0)
+					resultado = 0;
+			}
+	}
 		/* Opción 3: crea los archivos base para el espacio seleccionado si los datos son válidos. */
-		case 3:
-		{
+	else if(opcion == 3)
+	{
 			int estado = crear_archivos_base_negocio(entradas[0]);
 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
 				estado == 0
@@ -1304,11 +1302,10 @@ int submenu_pruebas_espacios(
 					: "No se pudieron crear todos los archivos base.\n");
 			if(estado == 0)
 				resultado = 0;
-			break;
-		}
+	}
 		/* Opción 4: crea estructura de inventario usando el nombre y la ruta proporcionados. */
-		case 4:
-		{
+	else if(opcion == 4)
+	{
 			int estado = creacion_de_estructura_base(entradas[0], entradas[1]);
 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
 				estado == 0
@@ -1316,8 +1313,6 @@ int submenu_pruebas_espacios(
 					: "No se pudo crear la estructura base de inventario.\n");
 			if(estado == 0)
 				resultado = 0;
-			break;
-		}
 	}
 
 terminar_prueba_espacios:
@@ -1342,37 +1337,58 @@ static void mostrar_seccion_negocio(int seccion, char *error_o_datos_a_retornar,
 	int inicio = 0;
 	int fin = 0;
 
-	switch(seccion)
+	if (seccion == 1)
 	{
-		case 1: inicio = 1; fin = 3; break;
-		case 2: inicio = 3; fin = 5; break;
-		case 3: inicio = 5; fin = 6; break;
-		case 4: inicio = 6; fin = 14; break;
-		case 5: inicio = 14; fin = cantidadSecciones; break;
-		case 6:
-			sistema_consola_escribir_formato(
-				error_o_datos_a_retornar,
-				nivel_de_profundidad,
-				"%s\n  Archivo: %s\n",
-				GG_secciones_negocio[0].nombre,
-				GG_secciones_negocio[0].ruta
-			);
-			sistema_consola_escribir_formato(error_o_datos_a_retornar, nivel_de_profundidad, "\n=== ARCHIVOS GENERALES ===\n");
-			for(int i = 0; i < cantidadArchivos; i++)
-			{
+	 inicio = 1; fin = 3;
+	}
+else if (seccion == 2)
+	{
+	 inicio = 3; fin = 5;
+	}
+else if (seccion == 3)
+	{
+	 inicio = 5; fin = 6;
+	}
+else if (seccion == 4)
+	{
+	 inicio = 6; fin = 14;
+	}
+else if (seccion == 5)
+	{
+	 inicio = 14; fin = cantidadSecciones;
+	}
+else if (seccion == 6)
+	{
+	
 				sistema_consola_escribir_formato(
 					error_o_datos_a_retornar,
 					nivel_de_profundidad,
-					"%s: %s\n",
-					GG_archivos[i].nombre,
-					GG_archivos[i].ruta
+					"%s\n  Archivo: %s\n",
+					GG_secciones_negocio[0].nombre,
+					GG_secciones_negocio[0].ruta
 				);
-			}
-			return;
-		case 7:
-			return;
-		default:
-			return;
+				sistema_consola_escribir_formato(error_o_datos_a_retornar, nivel_de_profundidad, "\n=== ARCHIVOS GENERALES ===\n");
+				for(int i = 0; i < cantidadArchivos; i++)
+				{
+					sistema_consola_escribir_formato(
+						error_o_datos_a_retornar,
+						nivel_de_profundidad,
+						"%s: %s\n",
+						GG_archivos[i].nombre,
+						GG_archivos[i].ruta
+					);
+				}
+				return;
+	}
+else if (seccion == 7)
+	{
+	
+				return;
+	}
+else
+	{
+	
+				return;
 	}
 
 	sistema_consola_escribir_formato(error_o_datos_a_retornar, nivel_de_profundidad, "\n=== SECCIÓN DEL NEGOCIO ===\n");
@@ -1837,6 +1853,17 @@ int main(void)
  char * submenu_tex_base(const char * parametros_en_texto_a_splitear, char *error_o_datos_a_retornar,int nivel_de_profundidad,int opcion_seleccionada)
  {
  	nivel_de_profundidad++;
+ 	char *nombre_de_la_funcion = NULL;
+ 	char **parametros_de_la_funcion = NULL;
+ 	int cantidad_parametros = 0;
+
+	parametros_de_la_funcion = extraxion_de_funcion_y_parametros(
+		nivel_de_profundidad,
+		parametros_en_texto_a_splitear,
+		&nombre_de_la_funcion,
+		&cantidad_parametros
+	);
+
  	int opcion = opcion_seleccionada;     /* Menú principal ya pudo seleccionar la acción. */
  	int idLinea = 0;                      /* Número de línea (base 1), por ejemplo 2. */
  	int idColumna = 0;                    /* Columna de CSV (base 1), por ejemplo 3. */
@@ -1870,114 +1897,142 @@ int main(void)
  		if(!textoAEntero(optStr, &opcion,error_o_datos_a_retornar,  nivel_de_profundidad)) opcion = 0;
  		sistema_memoria_liberar(optStr,error_o_datos_a_retornar,  0);
  	}
- 	switch(opcion)
- 	{
- 		case 1:
- 		{
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = leerArchivo(NOMBRE_ARCHIVO,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 2:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el texto/línea a añadir: ");
- 			char * texto = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = escribirLinea(NOMBRE_ARCHIVO, texto,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 3:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a editar: ");
- 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
- 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el nuevo contenido completo: ");
- 			char * texto = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = editarLinea(NOMBRE_ARCHIVO, idLinea, texto,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 4:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a editar: ");
- 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
- 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el número de columna a editar (1, 2, ...): ");
- 			char * inCol = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			if(!textoAEntero(inCol, &idColumna,error_o_datos_a_retornar,  nivel_de_profundidad)) idColumna = 0;
- 			sistema_memoria_liberar(inCol,error_o_datos_a_retornar,  0);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el nuevo valor para esa columna: ");
- 			char * valor = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = editarColumna(NOMBRE_ARCHIVO, idLinea, idColumna, valor,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(valor,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 5:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a eliminar: ");
- 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
- 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = eliminarLinea(NOMBRE_ARCHIVO, idLinea,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 6:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a vaciar: ");
- 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
- 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = vaciarLinea(NOMBRE_ARCHIVO, idLinea,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 7:
- 		{
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
- 			resultado = ejecutarEjemplosPrueba(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 8:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Volviendo al menú anterior...\n");
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
-			return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 		}
- 		default:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(-2, "opcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 	}
+ 	if (opcion == 1)
+	{
+	
+	 		{
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = leerArchivo(NOMBRE_ARCHIVO,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 2)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el texto/línea a añadir: ");
+	 			char * texto = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = escribirLinea(NOMBRE_ARCHIVO, texto,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 3)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a editar: ");
+	 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
+	 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el nuevo contenido completo: ");
+	 			char * texto = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = editarLinea(NOMBRE_ARCHIVO, idLinea, texto,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 4)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a editar: ");
+	 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
+	 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el número de columna a editar (1, 2, ...): ");
+	 			char * inCol = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(!textoAEntero(inCol, &idColumna,error_o_datos_a_retornar,  nivel_de_profundidad)) idColumna = 0;
+	 			sistema_memoria_liberar(inCol,error_o_datos_a_retornar,  0);
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el nuevo valor para esa columna: ");
+	 			char * valor = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = editarColumna(NOMBRE_ARCHIVO, idLinea, idColumna, valor,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(valor,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 5)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a eliminar: ");
+	 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
+	 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = eliminarLinea(NOMBRE_ARCHIVO, idLinea,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 6)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese ID de línea a vaciar: ");
+	 			char * inId = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(!textoAEntero(inId, &idLinea,error_o_datos_a_retornar,  nivel_de_profundidad)) idLinea = 0;
+	 			sistema_memoria_liberar(inId,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = vaciarLinea(NOMBRE_ARCHIVO, idLinea,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 7)
+	{
+	
+	 		{
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	 			resultado = ejecutarEjemplosPrueba(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 8)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Volviendo al menú anterior...\n");
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+				liberarSplit(parametros_de_la_funcion, cantidad_parametros, error_o_datos_a_retornar, nivel_de_profundidad);
+				sistema_memoria_liberar(nombre_de_la_funcion, error_o_datos_a_retornar, nivel_de_profundidad);
+				return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	 		}
+	}
+else
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(-2, "opcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
  	if(estado != NULL)
  	{
  		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "%s\n", estado);
  	}
  	sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
  	sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+	liberarSplit(parametros_de_la_funcion, cantidad_parametros, error_o_datos_a_retornar, nivel_de_profundidad);
+	sistema_memoria_liberar(nombre_de_la_funcion, error_o_datos_a_retornar, nivel_de_profundidad);
 	return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
  }
 /*
@@ -1995,6 +2050,7 @@ int main(void)
  char * submenu_enlasador_mandar_mensajes(const char * parametros_en_texto_a_splitear, char *error_o_datos_a_retornar,int nivel_de_profundidad,int opcion_seleccionada)
  {
 	nivel_de_profundidad++;
+	(void)opcion_seleccionada;
  	char *nombre_de_la_funcion = NULL;
  	char **parametros_de_la_funcion = NULL;
  	int cantidad_parametros = 0;
@@ -2066,6 +2122,17 @@ int main(void)
  char * submenu_operaciones_de_texto(const char * parametros_en_texto_a_splitear, char *error_o_datos_a_retornar,int nivel_de_profundidad,int opcion_seleccionada)
  {
 	nivel_de_profundidad++;
+	char *nombre_de_la_funcion = NULL;
+	char **parametros_de_la_funcion = NULL;
+	int cantidad_parametros = 0;
+
+	parametros_de_la_funcion = extraxion_de_funcion_y_parametros(
+		nivel_de_profundidad,
+		parametros_en_texto_a_splitear,
+		&nombre_de_la_funcion,
+		&cantidad_parametros
+	);
+
 	int opcion = opcion_seleccionada;      /* Acción elegida en el menú de pruebas cuando es distinto de cero. */
  	int cantidad = 0;                      /* Número de argumentos de ejemplo divididos. */
  	char ** parametros_espliteados = NULL; /* Argumentos temporales que se liberan al mostrarlos. */
@@ -2092,103 +2159,119 @@ int main(void)
  		if(!textoAEntero(optStr, &opcion,error_o_datos_a_retornar,  nivel_de_profundidad)) opcion = 0;
  		sistema_memoria_liberar(optStr,error_o_datos_a_retornar,  0);
  	}
- 	switch(opcion)
- 	{
- 		case 1:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el texto a partir: ");
- 			char * texto = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el delimitador: ");
- 			char * delimitador = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			int total = 0; /* Número de segmentos obtenidos del texto ingresado. */
- 			char ** partes = split(texto, delimitador, & total,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			if(partes == NULL)
- 			{
- 				sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
- 				sistema_memoria_liberar(delimitador,error_o_datos_a_retornar,  0);
- 				sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-				estado = crearResultado(-1, "error_split", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 				break;
- 			}
- 			for(int i = 0; i < total; i++)
- 			{
- 				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "  parte[%d] = %s\n", i, partes[i]);
- 			}
- 			liberarSplit(partes, total,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(delimitador,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 2:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese la línea original: ");
- 			char * linea = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese la columna a cambiar: ");
- 			char * colStr = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			int columna = 0;
- 			textoAEntero(colStr, &columna,error_o_datos_a_retornar,  nivel_de_profundidad);
- 			sistema_memoria_liberar(colStr,error_o_datos_a_retornar,  0);
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el nuevo valor: ");
- 			char * nuevo = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			char * resultadoMod = modificarColumna(linea, columna, nuevo,error_o_datos_a_retornar,  nivel_de_profundidad); /* Cadena nueva, p. ej. "a,B,c". */
- 			if(resultadoMod == NULL)
- 			{
- 				sistema_memoria_liberar(linea,error_o_datos_a_retornar,  0);
- 				sistema_memoria_liberar(nuevo,error_o_datos_a_retornar,  0);
- 				sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-				estado = crearResultado(-1, "error_modificar_columna", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 				break;
- 			}
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Resultado: %s\n", resultadoMod);
- 			sistema_memoria_liberar(resultadoMod,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(linea,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(nuevo,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 3:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese una línea de texto: ");
- 			char * linea = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
- 			if(linea == NULL)
- 			{
- 				sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-				estado = crearResultado(-1, "error_lectura", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 				break;
- 			}
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Línea recibida: %s\n", linea);
- 			sistema_memoria_liberar(linea,error_o_datos_a_retornar,  0);
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 		case 4:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Volviendo al menú anterior...\n");
- 			if(estado != NULL)
- 			{
- 				char * tmp = estado;
- 				estado = NULL;
- 				return tmp;
- 			}
-			return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 		}
- 		default:
- 		{
- 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
- 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
-			estado = crearResultado(-2, "opcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 			break;
- 		}
- 	}
+ 	if (opcion == 1)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el texto a partir: ");
+	 			char * texto = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el delimitador: ");
+	 			char * delimitador = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			int total = 0; /* Número de segmentos obtenidos del texto ingresado. */
+	 			char ** partes = split(texto, delimitador, & total,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			if(partes == NULL)
+	 			{
+	 				sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+	 				sistema_memoria_liberar(delimitador,error_o_datos_a_retornar,  0);
+	 				sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+					estado = crearResultado(-1, "error_split", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 			}
+	 			for(int i = 0; i < total; i++)
+	 			{
+	 				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "  parte[%d] = %s\n", i, partes[i]);
+	 			}
+	 			liberarSplit(partes, total,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(delimitador,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 2)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese la línea original: ");
+	 			char * linea = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese la columna a cambiar: ");
+	 			char * colStr = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			int columna = 0;
+	 			textoAEntero(colStr, &columna,error_o_datos_a_retornar,  nivel_de_profundidad);
+	 			sistema_memoria_liberar(colStr,error_o_datos_a_retornar,  0);
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese el nuevo valor: ");
+	 			char * nuevo = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			char * resultadoMod = modificarColumna(linea, columna, nuevo,error_o_datos_a_retornar,  nivel_de_profundidad); /* Cadena nueva, p. ej. "a,B,c". */
+	 			if(resultadoMod == NULL)
+	 			{
+	 				sistema_memoria_liberar(linea,error_o_datos_a_retornar,  0);
+	 				sistema_memoria_liberar(nuevo,error_o_datos_a_retornar,  0);
+	 				sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+					estado = crearResultado(-1, "error_modificar_columna", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 			}
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Resultado: %s\n", resultadoMod);
+	 			sistema_memoria_liberar(resultadoMod,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(linea,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(nuevo,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 3)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Ingrese una línea de texto: ");
+	 			char * linea = leerLineaConsola(error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(linea == NULL)
+	 			{
+	 				sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+					estado = crearResultado(-1, "error_lectura", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 			}
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Línea recibida: %s\n", linea);
+	 			sistema_memoria_liberar(linea,error_o_datos_a_retornar,  0);
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
+else if (opcion == 4)
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Volviendo al menú anterior...\n");
+				liberarSplit(parametros_de_la_funcion, cantidad_parametros, error_o_datos_a_retornar, nivel_de_profundidad);
+				sistema_memoria_liberar(nombre_de_la_funcion, error_o_datos_a_retornar, nivel_de_profundidad);
+	 			if(estado != NULL)
+	 			{
+	 				char * tmp = estado;
+	 				estado = NULL;
+	 				return tmp;
+	 			}
+				return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	 		}
+	}
+else
+	{
+	
+	 		{
+	 			sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
+	 			sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+				estado = crearResultado(-2, "opcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
+	
+	 		}
+	}
  	if(estado != NULL)
  	{
  		sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "%s\n", estado);
  	}
  	sistema_memoria_liberar(estado,error_o_datos_a_retornar,  0);
+	liberarSplit(parametros_de_la_funcion, cantidad_parametros, error_o_datos_a_retornar, nivel_de_profundidad);
+	sistema_memoria_liberar(nombre_de_la_funcion, error_o_datos_a_retornar, nivel_de_profundidad);
 	return crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
  }
  
@@ -8873,468 +8956,488 @@ static int submenu_pruebas_auxiliares(char *error_o_datos_a_retornar,int nivel_d
 			if(!entradaValida) opcion = 0;
 		}
 
-		switch(opcion)
-		{
-			/*
-			 * Opción 1: pide texto, separador y separador de unión.
-			 * Ejemplo: "uno,dos", "," y "-".
-			 * Resultado posible: muestra dos partes y "uno-dos"; luego libera
-			 * las partes creadas por split.
-			 */
-			case 1:
-			{
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Texto para dividir: ");
-				char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Separador: ");
-				char *separador = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(texto == NULL || separador == NULL)
+		if (opcion == 1)
+	{
+	
 				{
-					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-					sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
-					return -1;
-				}
-
-				int cantidad = 0;
-				char **partes = split(texto, separador, &cantidad,error_o_datos_a_retornar,  1);
-				if(partes == NULL)
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "split fallo.\n");
-					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-					sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
-					break;
-				}
-
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Elementos: %d\n", cantidad);
-				imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, partes, "parte");
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "\nSeparador para unir: ");
-				char *separadorUnion = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(separadorUnion == NULL)
-				{
-					liberarSplit(partes, cantidad,error_o_datos_a_retornar,  1);
-					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-					sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
-					return -1;
-				}
-
-				char *unido = join(partes, cantidad, separadorUnion,error_o_datos_a_retornar,  1);
-				if(unido == NULL)
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "join fallo.\n");
-				}
-				else
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Resultado de join: %s\n", unido);
-				}
-				sistema_memoria_liberar(unido,error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(separadorUnion,error_o_datos_a_retornar,  0);
-				liberarSplit(partes, cantidad,error_o_datos_a_retornar,  1);
-				sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
-				break;
-			}
-			/*
-			 * Opción 2: convierte un entero y analiza una traza.
-			 * Ejemplo: entero "42", traza "°-2¬1".
-			 * Resultado posible: enteroATexto muestra "42" y se informa código
-			 * -2; el estado de error depende del código interpretado.
-			 */
-			case 2:
-			{
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Entero decimal para convertir: ");
-				char *entradaEntero = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(entradaEntero == NULL) return -1;
-
-				int valor = 0;
-				if(!textoAEntero(entradaEntero, &valor,error_o_datos_a_retornar,  1))
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "No es un entero válido.\n");
-				}
-				else
-				{
-					char buffer[sizeof(int) * CHAR_BIT + 2];
-					if(enteroATexto(valor, buffer, sizeof(buffer)) == NULL)
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Texto para dividir: ");
+					char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Separador: ");
+					char *separador = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(texto == NULL || separador == NULL)
 					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "enteroATexto fallo.\n");
+						sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
+						return -1;
+					}
+	
+					int cantidad = 0;
+					char **partes = split(texto, separador, &cantidad,error_o_datos_a_retornar,  1);
+					if(partes == NULL)
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "split fallo.\n");
+						sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
+	
+					}
+	
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Elementos: %d\n", cantidad);
+					imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, partes, "parte");
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "\nSeparador para unir: ");
+					char *separadorUnion = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(separadorUnion == NULL)
+					{
+						liberarSplit(partes, cantidad,error_o_datos_a_retornar,  1);
+						sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
+						return -1;
+					}
+	
+					char *unido = join(partes, cantidad, separadorUnion,error_o_datos_a_retornar,  1);
+					if(unido == NULL)
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "join fallo.\n");
 					}
 					else
 					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "enteroATexto: %s\n", buffer);
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Resultado de join: %s\n", unido);
 					}
-					int valorPorTramo = 0;
-					if(textoAEnteroN(
-						entradaEntero,
-						strlen(entradaEntero),
-						&valorPorTramo
-					))
+					sistema_memoria_liberar(unido,error_o_datos_a_retornar,  0);
+					sistema_memoria_liberar(separadorUnion,error_o_datos_a_retornar,  0);
+					liberarSplit(partes, cantidad,error_o_datos_a_retornar,  1);
+					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+					sistema_memoria_liberar(separador,error_o_datos_a_retornar,  0);
+	
+				}
+				/*
+				 * Opción 2: convierte un entero y analiza una traza.
+				 * Ejemplo: entero "42", traza "°-2¬1".
+				 * Resultado posible: enteroATexto muestra "42" y se informa código
+				 * -2; el estado de error depende del código interpretado.
+				 */
+	}
+else if (opcion == 2)
+	{
+	
+				{
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Entero decimal para convertir: ");
+					char *entradaEntero = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(entradaEntero == NULL) return -1;
+	
+					int valor = 0;
+					if(!textoAEntero(entradaEntero, &valor,error_o_datos_a_retornar,  1))
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "No es un entero válido.\n");
+					}
+					else
+					{
+						char buffer[sizeof(int) * CHAR_BIT + 2];
+						if(enteroATexto(valor, buffer, sizeof(buffer)) == NULL)
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "enteroATexto fallo.\n");
+						}
+						else
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "enteroATexto: %s\n", buffer);
+						}
+						int valorPorTramo = 0;
+						if(textoAEnteroN(
+							entradaEntero,
+							strlen(entradaEntero),
+							&valorPorTramo
+						))
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+								"textoAEnteroN: %d\n",
+								valorPorTramo
+							);
+						}
+					}
+					sistema_memoria_liberar(entradaEntero,error_o_datos_a_retornar,  0);
+	
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Traza para analizar: ");
+					char *traza = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(traza == NULL) return -1;
+					int codigo = 0;
+					if(leerCodigoResultado(error_o_datos_a_retornar, nivel_de_profundidad, traza, &codigo))
 					{
 						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-							"textoAEnteroN: %d\n",
-							valorPorTramo
+							"Código=%d; resultadoTieneError=%d\n",
+							codigo,
+							resultadoTieneError(error_o_datos_a_retornar, nivel_de_profundidad, traza)
 						);
 					}
+					else
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+							"leerCodigoResultado no pudo analizar la traza.\n"
+						);
+					}
+					sistema_memoria_liberar(traza,error_o_datos_a_retornar,  0);
+	
 				}
-				sistema_memoria_liberar(entradaEntero,error_o_datos_a_retornar,  0);
-
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Traza para analizar: ");
-				char *traza = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(traza == NULL) return -1;
-				int codigo = 0;
-				if(leerCodigoResultado(error_o_datos_a_retornar, nivel_de_profundidad, traza, &codigo))
+				/*
+				 * Opción 3: pide código, información, resultado previo, función y nivel.
+				 * Ejemplo: 1 / "prueba_sintetica" / vacío / "prueba" / 1.
+				 * Resultado posible: imprime la cadena codificada que construye
+				 * crearResultado; el formato concreto usa los separadores globales.
+				 */
+	}
+else if (opcion == 3)
+	{
+	
 				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"Código=%d; resultadoTieneError=%d\n",
-						codigo,
-						resultadoTieneError(error_o_datos_a_retornar, nivel_de_profundidad, traza)
-					);
-				}
-				else
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"leerCodigoResultado no pudo analizar la traza.\n"
-					);
-				}
-				sistema_memoria_liberar(traza,error_o_datos_a_retornar,  0);
-				break;
-			}
-			/*
-			 * Opción 3: pide código, información, resultado previo, función y nivel.
-			 * Ejemplo: 1 / "prueba_sintetica" / vacío / "prueba" / 1.
-			 * Resultado posible: imprime la cadena codificada que construye
-			 * crearResultado; el formato concreto usa los separadores globales.
-			 */
-			case 3:
-			{
-				int codigo = 0;
-				int profundidad = 0;
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Código entero: ");
-				char *codigoTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Información (si aplica): ");
-				char *informacion = leerLineaConsola(error_o_datos_a_retornar, 1);
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Resultado anterior (vacío si ninguno): ");
-				char *anterior = leerLineaConsola(error_o_datos_a_retornar, 1);
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Nombre de función (si aplica): ");
-				char *funcion = leerLineaConsola(error_o_datos_a_retornar, 1);
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Nivel de profundidad: ");
-				char *nivelTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(codigoTexto == NULL || informacion == NULL || anterior == NULL ||
-					funcion == NULL || nivelTexto == NULL)
-				{
+					int codigo = 0;
+					int profundidad = 0;
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Código entero: ");
+					char *codigoTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Información (si aplica): ");
+					char *informacion = leerLineaConsola(error_o_datos_a_retornar, 1);
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Resultado anterior (vacío si ninguno): ");
+					char *anterior = leerLineaConsola(error_o_datos_a_retornar, 1);
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Nombre de función (si aplica): ");
+					char *funcion = leerLineaConsola(error_o_datos_a_retornar, 1);
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Nivel de profundidad: ");
+					char *nivelTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(codigoTexto == NULL || informacion == NULL || anterior == NULL ||
+						funcion == NULL || nivelTexto == NULL)
+					{
+						sistema_memoria_liberar(codigoTexto,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(informacion,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(anterior,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(funcion,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(nivelTexto,error_o_datos_a_retornar,  0);
+						return -1;
+					}
+	
+					if(!textoAEntero(codigoTexto, &codigo,error_o_datos_a_retornar,  1) ||
+						!textoAEntero(nivelTexto, &profundidad,error_o_datos_a_retornar,  1))
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+							"Código o profundidad inválidos.\n"
+						);
+					}
+					else
+					{
+						char *resultado = crearResultado(
+							codigo,
+							informacion,
+							anterior,
+							funcion,
+							error_o_datos_a_retornar,
+							profundidad
+						);
+						if(resultado == NULL)
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+								"crearResultado devolvió NULL.\n"
+							);
+						}
+						else
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+								"Resultado creado: %s\n",
+								resultado
+							);
+						}
+						sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
+					}
 					sistema_memoria_liberar(codigoTexto,error_o_datos_a_retornar,  0);
 					sistema_memoria_liberar(informacion,error_o_datos_a_retornar,  0);
 					sistema_memoria_liberar(anterior,error_o_datos_a_retornar,  0);
 					sistema_memoria_liberar(funcion,error_o_datos_a_retornar,  0);
 					sistema_memoria_liberar(nivelTexto,error_o_datos_a_retornar,  0);
-					return -1;
+	
 				}
-
-				if(!textoAEntero(codigoTexto, &codigo,error_o_datos_a_retornar,  1) ||
-					!textoAEntero(nivelTexto, &profundidad,error_o_datos_a_retornar,  1))
+				/*
+				 * Opción 4: pide un tamaño positivo y prueba reservar, ampliar y liberar.
+				 * Ejemplo: tamaño "16".
+				 * Resultado posible: informa si los bytes iniciales se conservaron;
+				 * el backend puede declarar memoria no disponible.
+				 */
+	}
+else if (opcion == 4)
+	{
+	
 				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"Código o profundidad inválidos.\n"
-					);
-				}
-				else
-				{
-					char *resultado = crearResultado(
-						codigo,
-						informacion,
-						anterior,
-						funcion,
-						error_o_datos_a_retornar,
-						profundidad
-					);
-					if(resultado == NULL)
+					int tamano = 0;
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Tamaño inicial (>0): ");
+					char *tamanoTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(tamanoTexto == NULL) return -1;
+					if(!textoAEntero(tamanoTexto, &tamano,error_o_datos_a_retornar,  1) || tamano <= 0)
 					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-							"crearResultado devolvió NULL.\n"
-						);
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Tamaño inválido.\n");
+						sistema_memoria_liberar(tamanoTexto,error_o_datos_a_retornar,  0);
+	
 					}
-					else
-					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-							"Resultado creado: %s\n",
-							resultado
-						);
-					}
-					sistema_memoria_liberar(resultado,error_o_datos_a_retornar,  0);
-				}
-				sistema_memoria_liberar(codigoTexto,error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(informacion,error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(anterior,error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(funcion,error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(nivelTexto,error_o_datos_a_retornar,  0);
-				break;
-			}
-			/*
-			 * Opción 4: pide un tamaño positivo y prueba reservar, ampliar y liberar.
-			 * Ejemplo: tamaño "16".
-			 * Resultado posible: informa si los bytes iniciales se conservaron;
-			 * el backend puede declarar memoria no disponible.
-			 */
-			case 4:
-			{
-				int tamano = 0;
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Tamaño inicial (>0): ");
-				char *tamanoTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(tamanoTexto == NULL) return -1;
-				if(!textoAEntero(tamanoTexto, &tamano,error_o_datos_a_retornar,  1) || tamano <= 0)
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Tamaño inválido.\n");
 					sistema_memoria_liberar(tamanoTexto,error_o_datos_a_retornar,  0);
-					break;
-				}
-				sistema_memoria_liberar(tamanoTexto,error_o_datos_a_retornar,  0);
-
-				unsigned char *bloque = sistema_memoria_reservar((size_t)tamano,error_o_datos_a_retornar,  0);
-				if(bloque == NULL)
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"Reserva no disponible en este backend.\n"
-					);
-					break;
-				}
-
-				memset(bloque, 0x5A, (size_t)tamano);
-				unsigned char *redimensionado = sistema_memoria_redimensionar(
-					bloque,
-					(size_t)tamano + 1,error_o_datos_a_retornar, 
-					0
-				);
-				if(redimensionado == NULL)
-				{
-					sistema_memoria_liberar(bloque,error_o_datos_a_retornar,  0);
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"Redimensionamiento no disponible o fallido.\n"
-					);
-					break;
-				}
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-					"Bloque redimensionado; bytes iniciales conservados=%s\n",
-					(redimensionado[0] == 0x5A) ? "sí" : "no"
-				);
-				sistema_memoria_liberar(redimensionado,error_o_datos_a_retornar,  0);
-				break;
-			}
-			/*
-			 * Opción 5: pide texto e entero; crea un archivo temporal, lo renombra,
-			 * vuelve a leerlo y lo elimina.
-			 * Ejemplo: "hola" y "42" -> contenido leído "hola|42".
-			 * Si los nombres temporales ya existen, la prueba no los modifica.
-			 */
-			case 5:
-			{
-				const char *rutaOriginal = "qu1ron_backend_test.tmp";
-				const char *rutaRenombrada = "qu1ron_backend_test_renamed.tmp";
-				SistemaArchivo *preexistenteOriginal =
-					sistema_archivo_abrir(rutaOriginal, "r",error_o_datos_a_retornar,  0);
-				SistemaArchivo *preexistenteRenombrado =
-					sistema_archivo_abrir(rutaRenombrada, "r",error_o_datos_a_retornar,  0);
-				if(preexistenteOriginal != NULL || preexistenteRenombrado != NULL)
-				{
-					if(preexistenteOriginal != NULL)
+	
+					unsigned char *bloque = sistema_memoria_reservar((size_t)tamano,error_o_datos_a_retornar,  0);
+					if(bloque == NULL)
 					{
-						sistema_archivo_cerrar(preexistenteOriginal,error_o_datos_a_retornar,  0);
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+							"Reserva no disponible en este backend.\n"
+						);
+	
 					}
-					if(preexistenteRenombrado != NULL)
+	
+					memset(bloque, 0x5A, (size_t)tamano);
+					unsigned char *redimensionado = sistema_memoria_redimensionar(
+						bloque,
+						(size_t)tamano + 1,error_o_datos_a_retornar, 
+						0
+					);
+					if(redimensionado == NULL)
 					{
-						sistema_archivo_cerrar(preexistenteRenombrado,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(bloque,error_o_datos_a_retornar,  0);
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+							"Redimensionamiento no disponible o fallido.\n"
+						);
+	
 					}
 					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"Los archivos temporales de prueba ya existen; no se modificaron.\n"
+						"Bloque redimensionado; bytes iniciales conservados=%s\n",
+						(redimensionado[0] == 0x5A) ? "sí" : "no"
 					);
-					break;
+					sistema_memoria_liberar(redimensionado,error_o_datos_a_retornar,  0);
+	
 				}
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Texto que se escribirá: ");
-				char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Entero que se agregará: ");
-				char *enteroTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				int entero = 0;
-				if(texto == NULL || enteroTexto == NULL ||
-					!textoAEntero(enteroTexto, &entero,error_o_datos_a_retornar,  1))
+				/*
+				 * Opción 5: pide texto e entero; crea un archivo temporal, lo renombra,
+				 * vuelve a leerlo y lo elimina.
+				 * Ejemplo: "hola" y "42" -> contenido leído "hola|42".
+				 * Si los nombres temporales ya existen, la prueba no los modifica.
+				 */
+	}
+else if (opcion == 5)
+	{
+	
 				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-						"Entradas inválidas; no se ejecutó la prueba de archivo.\n"
-					);
-					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+					const char *rutaOriginal = "qu1ron_backend_test.tmp";
+					const char *rutaRenombrada = "qu1ron_backend_test_renamed.tmp";
+					SistemaArchivo *preexistenteOriginal =
+						sistema_archivo_abrir(rutaOriginal, "r",error_o_datos_a_retornar,  0);
+					SistemaArchivo *preexistenteRenombrado =
+						sistema_archivo_abrir(rutaRenombrada, "r",error_o_datos_a_retornar,  0);
+					if(preexistenteOriginal != NULL || preexistenteRenombrado != NULL)
+					{
+						if(preexistenteOriginal != NULL)
+						{
+							sistema_archivo_cerrar(preexistenteOriginal,error_o_datos_a_retornar,  0);
+						}
+						if(preexistenteRenombrado != NULL)
+						{
+							sistema_archivo_cerrar(preexistenteRenombrado,error_o_datos_a_retornar,  0);
+						}
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+							"Los archivos temporales de prueba ya existen; no se modificaron.\n"
+						);
+	
+					}
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Texto que se escribirá: ");
+					char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Entero que se agregará: ");
+					char *enteroTexto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					int entero = 0;
+					if(texto == NULL || enteroTexto == NULL ||
+						!textoAEntero(enteroTexto, &entero,error_o_datos_a_retornar,  1))
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+							"Entradas inválidas; no se ejecutó la prueba de archivo.\n"
+						);
+						sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+						sistema_memoria_liberar(enteroTexto,error_o_datos_a_retornar,  0);
+	
+					}
 					sistema_memoria_liberar(enteroTexto,error_o_datos_a_retornar,  0);
-					break;
-				}
-				sistema_memoria_liberar(enteroTexto,error_o_datos_a_retornar,  0);
-
-				SistemaArchivo *archivo = sistema_archivo_abrir(
-					rutaOriginal,
-					"w",error_o_datos_a_retornar, 
-					0
-				);
-				int archivoOriginalCreado = archivo != NULL;
-				int archivoRenombradoCreado = 0;
-				int error = archivo == NULL;
-				if(!error)
-				{
-					error = sistema_archivo_escribir_texto(archivo, texto,error_o_datos_a_retornar,  0) != 0 ||
-						sistema_archivo_escribir_caracter(archivo, '|',error_o_datos_a_retornar,  0) != 0 ||
-						sistema_archivo_escribir_entero(archivo, entero,error_o_datos_a_retornar,  0) != 0 ||
-						escribirLineaArchivo(archivo, "",error_o_datos_a_retornar,  0) != 0;
-					if(sistema_archivo_cerrar(archivo,error_o_datos_a_retornar,  0) != 0) error = 1;
-				}
-				if(!error &&
-					sistema_archivo_renombrar(rutaOriginal, rutaRenombrada,error_o_datos_a_retornar,  0) != 0)
-				{
-					error = 1;
-				}
-				else if(!error)
-				{
-					archivoOriginalCreado = 0;
-					archivoRenombradoCreado = 1;
-				}
-
-				if(!error)
-				{
-					archivo = sistema_archivo_abrir(rutaRenombrada, "r",error_o_datos_a_retornar,  0);
-					if(archivo == NULL)
+	
+					SistemaArchivo *archivo = sistema_archivo_abrir(
+						rutaOriginal,
+						"w",error_o_datos_a_retornar, 
+						0
+					);
+					int archivoOriginalCreado = archivo != NULL;
+					int archivoRenombradoCreado = 0;
+					int error = archivo == NULL;
+					if(!error)
+					{
+						error = sistema_archivo_escribir_texto(archivo, texto,error_o_datos_a_retornar,  0) != 0 ||
+							sistema_archivo_escribir_caracter(archivo, '|',error_o_datos_a_retornar,  0) != 0 ||
+							sistema_archivo_escribir_entero(archivo, entero,error_o_datos_a_retornar,  0) != 0 ||
+							escribirLineaArchivo(archivo, "",error_o_datos_a_retornar,  0) != 0;
+						if(sistema_archivo_cerrar(archivo,error_o_datos_a_retornar,  0) != 0) error = 1;
+					}
+					if(!error &&
+						sistema_archivo_renombrar(rutaOriginal, rutaRenombrada,error_o_datos_a_retornar,  0) != 0)
 					{
 						error = 1;
 					}
-					else
+					else if(!error)
 					{
-						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Contenido leído: ");
-						int caracter;
-						while((caracter = sistema_archivo_leer_caracter(archivo,error_o_datos_a_retornar,  0)) !=
-							SISTEMA_ARCHIVO_FIN_LECTURA)
+						archivoOriginalCreado = 0;
+						archivoRenombradoCreado = 1;
+					}
+	
+					if(!error)
+					{
+						archivo = sistema_archivo_abrir(rutaRenombrada, "r",error_o_datos_a_retornar,  0);
+						if(archivo == NULL)
 						{
-							if(sistema_consola_escribir_caracter(caracter,error_o_datos_a_retornar,  0) != 0)
+							error = 1;
+						}
+						else
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Contenido leído: ");
+							int caracter;
+							while((caracter = sistema_archivo_leer_caracter(archivo,error_o_datos_a_retornar,  0)) !=
+								SISTEMA_ARCHIVO_FIN_LECTURA)
 							{
-								error = 1;
-								break;
+								if(sistema_consola_escribir_caracter(caracter,error_o_datos_a_retornar,  0) != 0)
+								{
+									error = 1;
+	
+								}
 							}
-						}
-						if(sistema_archivo_hay_error(archivo,error_o_datos_a_retornar,  0)) error = 1;
-						if(sistema_archivo_cerrar(archivo,error_o_datos_a_retornar,  0) != 0) error = 1;
-					}
-				}
-
-				if(archivoOriginalCreado &&
-					sistema_archivo_eliminar(rutaOriginal,error_o_datos_a_retornar,  0) != 0)
-				{
-					error = 1;
-				}
-				if(archivoRenombradoCreado &&
-					sistema_archivo_eliminar(rutaRenombrada,error_o_datos_a_retornar,  0) != 0)
-				{
-					error = 1;
-				}
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
-					"\nPrueba de primitivas de archivo: %s\n",
-					error ? "fallida" : "correcta"
-				);
-				sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-				break;
-			}
-			/*
-			 * Opción 6: pide texto y prueba impresión UTF-8 y depuración.
-			 * Ejemplo: "hola" -> imprime [hola] y reporta longitud 4.
-			 */
-			case 6:
-			{
-				configurarConsolaUTF8();
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Texto para imprimir: ");
-				char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
-				if(texto == NULL) return -1;
-				sistema_consola_escribir_caracter('[',error_o_datos_a_retornar,  0);
-				sistema_consola_escribir_texto(texto,error_o_datos_a_retornar,  0);
-				sistema_consola_escribir_caracter(']',error_o_datos_a_retornar,  0);
-				sistema_consola_escribir_caracter('\n',error_o_datos_a_retornar,  0);
-				imprimirMensaje_para_depurar(error_o_datos_a_retornar, 
-					0,
-					"Formato de depuración: texto=%s longitud=%d\n",
-					texto,
-					(int)strlen(texto)
-				);
-				char *elementos[] = { texto, NULL };
-				imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, elementos, "dato");
-				sistema_consola_escribir_caracter('\n',error_o_datos_a_retornar,  0);
-				sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-				break;
-			}
-			/*
-			 * Opción 7: recibe tres líneas y agrega una copia de cada una al arreglo.
-			 * Ejemplo: "uno", "dos", "tres" -> imprime esos valores en índices 0..2.
-			 */
-			case 7:
-			{
-				char **arreglo = NULL;
-				int correcto = 1;
-				for(int i = 0; i < 3; i++)
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
-						"Ingrese el texto %d que se agregará al arreglo: ", i + 1);
-					char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
-					if(texto == NULL)
-					{
-						correcto = 0;
-						break;
-					}
-
-					agregar_texto_a_arreglo(&arreglo, texto);
-					int cantidad_agregada = 0;
-					if(arreglo != NULL)
-					{
-						while(arreglo[cantidad_agregada] != NULL)
-						{
-							cantidad_agregada++;
+							if(sistema_archivo_hay_error(archivo,error_o_datos_a_retornar,  0)) error = 1;
+							if(sistema_archivo_cerrar(archivo,error_o_datos_a_retornar,  0) != 0) error = 1;
 						}
 					}
-					if(cantidad_agregada != i + 1 ||
-						strcmp(arreglo[i], texto) != 0)
+	
+					if(archivoOriginalCreado &&
+						sistema_archivo_eliminar(rutaOriginal,error_o_datos_a_retornar,  0) != 0)
 					{
-						correcto = 0;
+						error = 1;
 					}
+					if(archivoRenombradoCreado &&
+						sistema_archivo_eliminar(rutaRenombrada,error_o_datos_a_retornar,  0) != 0)
+					{
+						error = 1;
+					}
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, 
+						"\nPrueba de primitivas de archivo: %s\n",
+						error ? "fallida" : "correcta"
+					);
 					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
-					if(!correcto) break;
+	
 				}
-
-				if(correcto)
+				/*
+				 * Opción 6: pide texto y prueba impresión UTF-8 y depuración.
+				 * Ejemplo: "hola" -> imprime [hola] y reporta longitud 4.
+				 */
+	}
+else if (opcion == 6)
+	{
+	
 				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
-						"Elementos agregados:\n");
+					configurarConsolaUTF8();
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Texto para imprimir: ");
+					char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
+					if(texto == NULL) return -1;
+					sistema_consola_escribir_caracter('[',error_o_datos_a_retornar,  0);
+					sistema_consola_escribir_texto(texto,error_o_datos_a_retornar,  0);
+					sistema_consola_escribir_caracter(']',error_o_datos_a_retornar,  0);
+					sistema_consola_escribir_caracter('\n',error_o_datos_a_retornar,  0);
+					imprimirMensaje_para_depurar(error_o_datos_a_retornar, 
+						0,
+						"Formato de depuración: texto=%s longitud=%d\n",
+						texto,
+						(int)strlen(texto)
+					);
+					char *elementos[] = { texto, NULL };
+					imprimirMensaje_para_depurar_arreglo(error_o_datos_a_retornar, nivel_de_profundidad, elementos, "dato");
+					sistema_consola_escribir_caracter('\n',error_o_datos_a_retornar,  0);
+					sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+	
+				}
+				/*
+				 * Opción 7: recibe tres líneas y agrega una copia de cada una al arreglo.
+				 * Ejemplo: "uno", "dos", "tres" -> imprime esos valores en índices 0..2.
+				 */
+	}
+else if (opcion == 7)
+	{
+	
+				{
+					char **arreglo = NULL;
+					int correcto = 1;
 					for(int i = 0; i < 3; i++)
 					{
 						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
-							"[%d] %s\n", i, arreglo[i]);
+							"Ingrese el texto %d que se agregará al arreglo: ", i + 1);
+						char *texto = leerLineaConsola(error_o_datos_a_retornar, 1);
+						if(texto == NULL)
+						{
+							correcto = 0;
+	
+						}
+	
+						agregar_texto_a_arreglo(&arreglo, texto);
+						int cantidad_agregada = 0;
+						if(arreglo != NULL)
+						{
+							while(arreglo[cantidad_agregada] != NULL)
+							{
+								cantidad_agregada++;
+							}
+						}
+						if(cantidad_agregada != i + 1 ||
+							strcmp(arreglo[i], texto) != 0)
+						{
+							correcto = 0;
+						}
+						sistema_memoria_liberar(texto,error_o_datos_a_retornar,  0);
+						if(!correcto) break;
 					}
-				}
-				else
-				{
-					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
-						"No se pudo completar la prueba del arreglo dinámico.\n");
-				}
-
-				if(arreglo != NULL)
-				{
-					for(int i = 0; arreglo[i] != NULL; i++)
+	
+					if(correcto)
 					{
-						sistema_memoria_liberar(arreglo[i],error_o_datos_a_retornar,  0);
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
+							"Elementos agregados:\n");
+						for(int i = 0; i < 3; i++)
+						{
+							sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
+								"[%d] %s\n", i, arreglo[i]);
+						}
 					}
-					sistema_memoria_liberar(arreglo,error_o_datos_a_retornar,  0);
+					else
+					{
+						sistema_consola_escribir_formato(error_o_datos_a_retornar, 0,
+							"No se pudo completar la prueba del arreglo dinámico.\n");
+					}
+	
+					if(arreglo != NULL)
+					{
+						for(int i = 0; arreglo[i] != NULL; i++)
+						{
+							sistema_memoria_liberar(arreglo[i],error_o_datos_a_retornar,  0);
+						}
+						sistema_memoria_liberar(arreglo,error_o_datos_a_retornar,  0);
+					}
+	
 				}
-				break;
-			}
-			/*
-			 * Opción 8: solicita ruta metadata, encabezado, registro y confirmación.
-			 * Ejemplo: encabezado "id|nombre|cantidad", fila "Ana|3", "SI".
-			 * Resultado posible: crea el registro 1|Ana|3, lo consulta y verifica
-			 * que un segundo agregado con el mismo ID se reconozca como existente.
-			 */
-			case 8:
-				return probar_almacenamiento_dividido(error_o_datos_a_retornar, 1) == 1 ? 0 : -1;
-			/* Opción 9: vuelve al menú de pruebas sin ejecutar una operación. */
-			case 9:
-				return 0;
-			default:
-				sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
-				break;
-		}
+				/*
+				 * Opción 8: solicita ruta metadata, encabezado, registro y confirmación.
+				 * Ejemplo: encabezado "id|nombre|cantidad", fila "Ana|3", "SI".
+				 * Resultado posible: crea el registro 1|Ana|3, lo consulta y verifica
+				 * que un segundo agregado con el mismo ID se reconozca como existente.
+				 */
+	}
+else if (opcion == 8)
+	{
+	
+					return probar_almacenamiento_dividido(error_o_datos_a_retornar, 1) == 1 ? 0 : -1;
+				/* Opción 9: vuelve al menú de pruebas sin ejecutar una operación. */
+	}
+else if (opcion == 9)
+	{
+	
+					return 0;
+	}
+else
+	{
+	
+					sistema_consola_escribir_formato(error_o_datos_a_retornar, 0, "Opción no válida.\n");
+	}
 		if(opcion_seleccionada != 0) return 0;
 		opcion = 0;
 	}
@@ -11126,47 +11229,63 @@ static char *gg_registros_ruta_fecha(
 		(seccion != 9 && seccion != 13 && strlen(fecha) < 8))
 		return NULL;
 	char *relativa = NULL;
-	switch(seccion)
+	if (seccion == 6)
 	{
-		case 6:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s/%.8s_REGISTRO.TXT",
-				fecha, fecha, fecha);
-			break;
-		case 7:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s_REGISTRO.TXT",
-				fecha, fecha);
-			break;
-		case 8:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/FECHAS/%.4s_REGISTRO.TXT", fecha);
-			break;
-		case 9:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/ACUMULADO_REGISTRO.TXT");
-			break;
-		case 10:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s/%.8s_PRODUC_REGISTRO.TXT",
-				fecha, fecha, fecha);
-			break;
-		case 11:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s_PRODUC_REGISTRO.TXT",
-				fecha, fecha);
-			break;
-		case 12:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/FECHAS/%.4s_PRODUC_REGISTRO.TXT",
-				fecha);
-			break;
-		case 13:
-			relativa = variable_string(
-				"CONFIG/INF/REGISTROS/ACUMULADO_PRODUC_REGISTRO.TXT");
-			break;
-		default:
-			return NULL;
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s/%.8s_REGISTRO.TXT",
+					fecha, fecha, fecha);
+	}
+else if (seccion == 7)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s_REGISTRO.TXT",
+					fecha, fecha);
+	}
+else if (seccion == 8)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/FECHAS/%.4s_REGISTRO.TXT", fecha);
+	}
+else if (seccion == 9)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/ACUMULADO_REGISTRO.TXT");
+	}
+else if (seccion == 10)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s/%.8s_PRODUC_REGISTRO.TXT",
+					fecha, fecha, fecha);
+	}
+else if (seccion == 11)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/FECHAS/%.4s/%.6s_PRODUC_REGISTRO.TXT",
+					fecha, fecha);
+	}
+else if (seccion == 12)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/FECHAS/%.4s_PRODUC_REGISTRO.TXT",
+					fecha);
+	}
+else if (seccion == 13)
+	{
+	
+				relativa = variable_string(
+					"CONFIG/INF/REGISTROS/ACUMULADO_PRODUC_REGISTRO.TXT");
+	}
+else
+	{
+	
+				return NULL;
 	}
 	if(relativa == NULL) return NULL;
 	char *ruta = gg_registros_unir_ruta(base, relativa);
@@ -12889,9 +13008,7 @@ static int ejecutar_prueba_proceso_mul(
 	return -1;
 }
 
-static char *pruebas_recopilar_inventario(
-	char *error_o_datos_a_retornar,
-	int nivel_de_profundidad)
+static char *pruebas_recopilar_inventario(char *error_o_datos_a_retornar,int nivel_de_profundidad)
 {
 	int opcion = 0;
 	char **campos = NULL;
@@ -12946,32 +13063,34 @@ static char *pruebas_recopilar_inventario(
 		error_o_datos_a_retornar, nivel_de_profundidad))
 		return NULL;
 	if(opcion == 8) return pm_copiar_texto("0");
-	switch(opcion)
+	if(opcion == 1 || opcion == 2)
 	{
-		case 1:
-		case 2:
-			prompts = prompts_producto;
-			cantidad = 3;
-			break;
-		case 3:
-		case 4:
-			prompts = prompts_busqueda;
-			cantidad = 3;
-			break;
-		case 5:
-			prompts = prompts_ruta;
-			cantidad = 1;
-			break;
-		case 6:
-			prompts = prompts_inicio;
-			cantidad = 2;
-			break;
-		case 7:
-			prompts = prompts_conciliar;
-			cantidad = 6;
-			break;
-		default:
-			return NULL;
+		prompts = prompts_producto;
+		cantidad = 3;
+	}
+	else if(opcion == 3 || opcion == 4)
+	{
+		prompts = prompts_busqueda;
+		cantidad = 3;
+	}
+	else if(opcion == 5)
+	{
+		prompts = prompts_ruta;
+		cantidad = 1;
+	}
+	else if(opcion == 6)
+	{
+		prompts = prompts_inicio;
+		cantidad = 2;
+	}
+	else if(opcion == 7)
+	{
+		prompts = prompts_conciliar;
+		cantidad = 6;
+	}
+	else
+	{
+		return NULL;
 	}
 	if(!pruebas_leer_campos(prompts, cantidad, &campos,
 		error_o_datos_a_retornar, nivel_de_profundidad))
