@@ -2068,10 +2068,6 @@ else
  	{
  		error_o_datos_a_retornar = crearResultado(-2, "funcion_no_valida", "", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
  	}
- 	else if(strcmp(nombre_de_la_funcion, "volver") == 0)
- 	{
- 		error_o_datos_a_retornar = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
- 	}
  	else if(strcmp(nombre_de_la_funcion, "mandar_mensje_a_todos") == 0)
  	{
  		if(cantidad_parametros < 1)
@@ -2098,6 +2094,10 @@ else
  	else if(strcmp(nombre_de_la_funcion, "checar_si_hay_mensajes_no_leido") == 0)
  	{
  		error_o_datos_a_retornar = checar_si_hay_mensajes_no_leido(error_o_datos_a_retornar, nivel_de_profundidad);
+ 	}
+ 	else if(strcmp(nombre_de_la_funcion, "volver") == 0)
+ 	{
+ 		error_o_datos_a_retornar = crearResultado(1, "informacionMain", "1", __func__, error_o_datos_a_retornar, nivel_de_profundidad);
  	}
  	else
  	{
